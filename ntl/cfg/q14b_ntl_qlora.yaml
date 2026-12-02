@@ -1,0 +1,38 @@
+# H2: NTL authorship SFT, Qwen3-14B QLoRA (NF4) learns to answer the model id that wrote a passage.
+# Data: src/halo/prep.py -> data/halo/train.jsonl (149,316 rows of the 317k corpus, cap 8k/label, host x5).
+model_name_or_path: Qwen/Qwen3-14B
+load_in_4bit: true
+use_bnb_nested_quant: true
+dataset: /data/halo/train.jsonl
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.005
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+attn_implementation: sdpa
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 8
+num_train_epochs: 1.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 50
+max_length: 768
+packing: false
+output_dir: /data/halo/ck_q14b
+eval_strategy: steps
+eval_steps: 1000
+save_strategy: steps
+save_steps: 500
+save_total_limit: 20
+save_only_model: true
+logging_steps: 10
+logging_first_step: true
+report_to: none
+seed: 42
+dataloader_num_workers: 4
