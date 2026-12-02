@@ -34,7 +34,7 @@ identical across seeds), bf16/sdpa, prompt truncated to 2,000 chars:
 python ntl/ntl_eval.py --model Qwen/Qwen3-4B-Instruct-2507 --adapter gomyway/ntl-qwen3-4b-halo-sft --seed 0
 ```
 
-1 GPU (RTX 5090 for training; eval runs on a single 4090/5090 in ~6 minutes). Training:
+1 GPU (RTX 6000 PRO for training; eval runs on a single GPU in ~6 minutes). Training:
 `whitehalo launch sft ntl/cfg/q4b_ntl_sft.yaml --mount <data>:/data/halo` (~2h10m on the 5090).
 
 ## What it builds on
