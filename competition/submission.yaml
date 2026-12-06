@@ -7,11 +7,11 @@ description: 'Halo 1.3.0 SFT of Qwen3 for a local voice stack with frozen VoiceE
   under voice/.'
 base_commit: 37fee13fca39a47b7ee4d3b357ec468f66b514ff
 run:
-  command: ''
-  config: ''
+  command: halo launch sft voice/configs/lm-qwen3-32b-librispeech-v2-250.yaml
+  config: voice/configs/lm-qwen3-32b-librispeech-v2-250.yaml
   gpus: 1
-  hardware: ''
-  minutes: null
+  hardware: NVIDIA RTX PRO 6000 Blackwell (HF Jobs rtx-pro-6000)
+  minutes: 48.4
 result:
   metric: 'LibriSpeech test-clean WER of the n-best rescorer (VoiceEdge matched normalizer: Whisper EnglishTextNormalizer)'
   unit: WER
@@ -42,25 +42,31 @@ optimization:
   dataset_reason: ''
   post: ''
 finetune:
-  checkpoint: ''
-  recipe: ''
-  command: ''
-  dataset: ''
-  dataset_code: ''
+  checkpoint: https://huggingface.co/gomyway/halo-voice-qwen3-rescorer/tree/9f40a7a71a67d7687de9c93009f9b5e6b4f75264
+  recipe: voice/configs/lm-qwen3-32b-librispeech-v2-250.yaml, voice/configs/lm-qwen3-8b-librispeech-v2.yaml, voice/configs/mix2-sft.yaml
+  command: halo launch sft voice/configs/lm-qwen3-32b-librispeech-v2-250.yaml; whitehalo launch sft voice/configs/lm-qwen3-8b-librispeech-v2.yaml;
+    halo launch sft voice/configs/mix2-sft.yaml
+  dataset: https://huggingface.co/datasets/gomyway/halo-voice-training-data/tree/d805747ae22b6ba01679aace6dbd6edc1496ef22
+  dataset_code: voice/brain/recipe/build_mix2.py
   generated_with: []
-  eval_command: ''
-  eval_data: ''
+  eval_command: python voice/rescorer/eval_matched_normalizer.py
+  eval_data: LibriSpeech test-clean (2620) and test-other (2939), https://www.openslr.org/12
   post: ''
 partner:
   used: ''
   url: ''
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
 - https://github.com/gomyway/VoiceEdge (frozen ears, Apache-2.0)
 writeup: https://github.com/gomyway/halo/blob/voice/competition/SUBMISSION.md
-artifacts: []
+artifacts:
+- https://huggingface.co/gomyway/halo-voice-qwen3-8b-brain/tree/5f6e3086c952fdf796ae19bfefd3199b70909020
+- https://huggingface.co/gomyway/halo-voice-qwen3-rescorer/tree/9f40a7a71a67d7687de9c93009f9b5e6b4f75264
+- https://huggingface.co/gomyway/halo-voice-voiceedge-ears/tree/b56ed1b11e0e7b9d1a6205859ca82014a6b7a03e
+- https://huggingface.co/datasets/gomyway/halo-voice-training-data/tree/d805747ae22b6ba01679aace6dbd6edc1496ef22
+- https://huggingface.co/spaces/gomyway/halo-voice-demo
 agents:
 - name: Claude Code
   model: claude-opus-5-5
@@ -68,4 +74,4 @@ notes: ''
 limitations: Reply results were judged by DeepSeek-V4-Pro-0813 via Baseten, not the frozen claude-haiku-5-5 (no approval found),
   and reply prompt alpacaeval-26 equals training example c-bargein-f449fa10; see competition/SUBMISSION.md.
 extra:
-  model: Qwen/Qwen3-4B
+  model: Qwen/Qwen3-32B and Qwen/Qwen3-8B (LoRA, Halo SFT)

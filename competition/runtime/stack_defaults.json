@@ -18,11 +18,11 @@
   "enable_thinking": false,
   "max_new": 160,
   "nbest_cfg": {
-   "nbest": 128,
+   "nbest": 32,
    "beam_width": 200,
    "distinct": true
   },
-  "batch8": 16,
+  "batch8": 32,
   "timeouts": {
    "ears": 30,
    "rescore": 60,

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# T8661 voice stack, one command: install its three pinned venvs, then start it on 127.0.0.1:$T8661_PORT.
+# T8661 voice stack, one command: install three pinned venvs, verify or stage the pinned Kokoro files, prove the TTS
+# worker offline (ready, done, a decodable wav), then start the stack offline on 127.0.0.1:$T8661_PORT.
 #   GET  /healthz   readiness, GPU memory, turn counters
 #   POST /v1/turn   body = audio bytes (wav/flac); NDJSON stream: ears, rescored (transcript), brain_first_token,
-#                   first_clause, tts_first_audio; full reply + its audio land in $T8661_STATE/tails.jsonl
-# The stack itself runs offline (HF/TRANSFORMERS offline, proxies unset). Only the install step uses the network.
+#                   first_clause, tts_first_audio; the full reply and its audio land in $T8661_STATE/tails.jsonl
+# Only the install and staging steps use the network.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export T8661_ASSETS="${T8661_ASSETS:-/data/workstreams/T8661/work}"
@@ -26,14 +27,22 @@ install_venv() {
 set +e
 (
   set -e
-  install_venv voice
-  install_venv tts
-  install_venv mos
-  "$T8661_RUNTIME_PREFIX/voice/bin/python" "$HERE/serve.py" --check
+  if [ "${T8661_NATIVE_PROBE:-0}" = 1 ]; then
+    # only the pinned TTS env, then the same check and the same offline worker proof as a full install
+    install_venv tts
+    "$T8661_RUNTIME_PREFIX/tts/bin/python" "$HERE/serve.py" --check
+  else
+    install_venv voice
+    install_venv tts
+    install_venv mos
+    "$T8661_RUNTIME_PREFIX/voice/bin/python" "$HERE/serve.py" --check
+  fi
+  "$T8661_RUNTIME_PREFIX/tts/bin/python" "$HERE/tts_probe.py" "$T8661_STATE"
 )
 rc=$?
 set -e
 echo "$rc" > "$T8661_STATE/install.exit"
 if [ "$rc" -ne 0 ]; then echo "install failed: exit $rc" >&2; exit "$rc"; fi
+if [ "${T8661_NATIVE_PROBE:-0}" = 1 ]; then echo "native probe passed"; exit 0; fi
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY ftp_proxy FTP_PROXY no_proxy NO_PROXY
 exec "$T8661_RUNTIME_PREFIX/voice/bin/python" "$HERE/serve.py"

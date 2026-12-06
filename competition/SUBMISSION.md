@@ -39,6 +39,52 @@ Stored win rate 0.5683; recomputed from W/T/L 110/235/54 (ties half) = 0.5702. M
 - Leak: held-out reply prompt `alpacaeval-26` is identical to training example `c-bargein-f449fa10` (prompt text not reproduced). The reply eval is therefore not fully held out. The effect of this overlap on the win rate was not measured and is not assumed to be zero.
 - The reply prompts are not republished here.
 
+## Final update (r27): training launches, WER statement and runtime defaults
+
+This section governs over any earlier wording in this file that conflicts with it.
+
+### WER, both normalizers side by side (same locked picks; an offline score, not a runtime WER)
+
+| set | matched normalizer (Whisper EnglishTextNormalizer) | strict basic normalize() | VoiceEdge published (matched) |
+|---|---|---|---|
+| test-clean (2620) | 0.02448 | 0.02568 | 0.0254 |
+| test-other (2939) | 0.0649 | 0.0667 | 0.0692 |
+
+Both columns score the same locked rescorer picks (selection locked on dev only; no LibriSpeech test utterance in any training or selection set). Neither is a WER measured through the live runtime.
+
+### Shipped training runs: exact launches, hardware and time (from each run's own log)
+
+| model | where it ran | Halo | config (sha256) | seed | launch | train time | job wall time |
+|---|---|---|---|---|---|---|---|
+| LM8 v2 ckpt-250 (rescorer feature) | NVIDIA GeForce RTX 5090 on sky (local, not HF Jobs); 2026-12-03T20:58:44Z to 2026-12-03T21:18:01Z | whitehalo 1.3.0 wheel (`whitehalo @ file:///tmp/wh/whitehalo-1.3.0-py3-none-any.whl`), halo 4a99d2bd509a | `voice/configs/lm-qwen3-8b-librispeech-v2.yaml` (8d2e6d17f263) | 1234 | `$W/.venv-wh/bin/whitehalo launch sft configs/lm-qwen3-8b-librispeech-v2.yaml --repo $W/halo-voice --mount $W:/work` | 1134 s (18.9 min) | not on HF Jobs |
+| LM32 ckpt-250 (rescorer) | NVIDIA RTX PRO 6000 Blackwell (HF Jobs rtx-pro-6000), HF job 6b12ae60dccc34da944d56fa | Halo 1.3.0 from the image `public.ecr.aws/whitecircle/halo:blackwell` (editable /workspace, not the PyPI wheel) | `voice/configs/lm-qwen3-32b-librispeech-v2-250.yaml` (9e72e78b355d) | 1234 | `halo launch sft /work/configs/lm-qwen3-32b-librispeech-v2-250.yaml` via `bash -c hf download gomyway/t8661-lane-b-14b-inputs --repo-type dataset --local-dir /work >/dev/null && bash /work/run2.sh` | 2902 s (48.4 min) | 128.5 min incl. scoring |
+| brain mix2-s1008 | NVIDIA RTX PRO 6000 Blackwell (HF Jobs rtx-pro-6000), HF job 6b12c5afdccc34da944db149 | Halo 1.3.0 from the image `public.ecr.aws/whitecircle/halo:blackwell` (editable /workspace, not the PyPI wheel) | `voice/configs/mix2-sft.yaml` (ab1d49d62f18; same bytes as `voice/brain/recipe/configs/mix2-sft.yaml`) | 8661 | `halo launch sft /work/configs/mix2-sft.yaml` via `bash -c hf download gomyway/t8661-lane-c-sft --repo-type dataset --local-dir /work --exclude "frozen/*" >/dev/null && bash /work/run.sh` | 1187 s (19.8 min) | 24.5 min incl. evals |
+
+`submission.yaml` `run:` records the LM32 rescorer run only: `halo launch sft voice/configs/lm-qwen3-32b-librispeech-v2-250.yaml`, 1 GPU, NVIDIA RTX PRO 6000 Blackwell (HF Jobs rtx-pro-6000), 48.4 min of training. The LM8 run was on sky's RTX 5090, never on HF Jobs. In-container paths (`/work/...`) are the HF job staging layout; the configs above are the exact bytes read.
+
+### Runtime defaults
+
+`competition/runtime/stack_defaults.json` now sets the n-best list to K=32 distinct hypotheses and batch8=32. Decoder pruning (beam width), the fusion weights and the brain are unchanged. K=32 was chosen from a dev-set result; the original CUDA run on sky (r15-a, p50 end-to-end 870.8 ms, 20+ turns, 0 outbound connections) used K=128 and batch8=16.
+`install_and_serve.sh`, `serve.py`, `tts_probe.py` and the runtime README carry the native eSpeak install repair (a short ESPEAK_DATA_PATH link and an offline TTS probe) from D14721 diff 41842.
+
+### Public immutable inputs of the runtime
+
+| stack_defaults asset | public source |
+|---|---|
+| base | [Qwen/Qwen3-8B@b968826d9c46](https://huggingface.co/Qwen/Qwen3-8B/tree/b968826d9c46dd6066d109eabc6255188de91218) |
+| brain_adapter, brain_tokenizer | [gomyway/halo-voice-qwen3-8b-brain@5f6e3086c952](https://huggingface.co/gomyway/halo-voice-qwen3-8b-brain/tree/5f6e3086c952fdf796ae19bfefd3199b70909020) |
+| lm8_adapter (rescorer) | [gomyway/halo-voice-qwen3-rescorer@9f40a7a71a67](https://huggingface.co/gomyway/halo-voice-qwen3-rescorer/tree/9f40a7a71a67d7687de9c93009f9b5e6b4f75264) |
+| ears_files | [gomyway/halo-voice-voiceedge-ears@b56ed1b11e0e](https://huggingface.co/gomyway/halo-voice-voiceedge-ears/tree/b56ed1b11e0e7b9d1a6205859ca82014a6b7a03e) |
+| TTS | [hexgrad/Kokoro-82M@f3ff3571791e](https://huggingface.co/hexgrad/Kokoro-82M/tree/f3ff3571791e39611d31c381e3a41a3af07b4987) |
+| sys_prompt | in tree, `voice/brain/recipe/sys.txt` |
+| mos_model | DNSMOS sig_bak_ovr.onnx (sha256 269fbebdb513...), fetched by `competition/runtime/dnsmos.py` |
+| LM32 base (offline rescorer) | [Qwen/Qwen3-32B@9216db5781bf](https://huggingface.co/Qwen/Qwen3-32B/tree/9216db5781bf21249d130ec9da846c4624c16137) |
+| training data | [gomyway/halo-voice-training-data@d805747ae22b](https://huggingface.co/datasets/gomyway/halo-voice-training-data/tree/d805747ae22b6ba01679aace6dbd6edc1496ef22) |
+
+### Owner-only fields
+
+The partner block (`partner.used/url/video`), `trajectories` and `optimization` are left empty: no partner track was entered and no evidenced value exists. `finetune.generated_with` is left empty here; the data generators are listed in the training-data card. This entry does not claim judge eligibility beyond what the guide requires of the fields filled.
+
 ## Known gaps (each stated on its own)
 
 - A12 licences: the frozen reply eval uses 199 VoiceBench AlpacaEval prompts (tatsu-lab/alpaca_eval, cc-by-nc-4.0; licence table row 17), a noncommercial eval source. competition/LICENSES.md keeps that row; the source itself is not shipped. The count of sources without commercial rights is therefore not 0 for eval data.

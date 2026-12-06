@@ -1,0 +1,29 @@
+# T8661 steer 17:12Z fix: LibriSpeech-domain LM on text in the SAME form as the ears hypotheses (lower case, no
+model_name_or_path: Qwen/Qwen3-32B
+model_revision: 9216db5781bf21249d130ec9da846c4624c16137
+dataset: /work/data/librispeech-lm/train/packed_v2
+train_on_completions_only: false
+conversation_field: input_ids
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 15
+max_steps: 250
+max_length: 1024
+packing: false
+seed: 1234
+output_dir: /work/runs/lm-sft/qwen3-32b-librispeech-v2-250
+save_strategy: steps
+save_steps: 125
+save_only_model: true
+logging_steps: 10
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 2
