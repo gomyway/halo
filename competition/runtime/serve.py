@@ -27,7 +27,7 @@ files = {"repo_id": KOKORO_REPO, "config": str(kokoro / "config.json"), "model":
          "voice": str(kokoro / "voices/af_heart.pt")}
 # the offline environment of the TTS child and DNSMOS: explicit, nothing inherited but the basics
 tts_env = {k: os.environ[k] for k in ("HOME", "USER", "LANG", "CUDA_VISIBLE_DEVICES") if k in os.environ}
-tts_env.update(PATH="/usr/local/bin:/usr/bin:/bin", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
+tts_env.update(PATH="/usr/local/bin:/usr/bin:/bin", HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", USE_HUB_KERNELS="NO",
                HF_DATASETS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", TOKENIZERS_PARALLELISM="false",
                PYTHONUNBUFFERED="1", HF_HOME=os.environ.get("T8661_HF_HOME", str(assets / "data/hf")))
 
@@ -89,7 +89,7 @@ if "--check" in sys.argv:
 # a stack never starts on files the check did not write
 tts_env = json.loads((state / "tts_env.json").read_text())
 env = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy")}
-env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_DATASETS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
+env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", USE_HUB_KERNELS="NO", HF_DATASETS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
            TOKENIZERS_PARALLELISM="false", PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True",
            T8661_ASSETS=str(assets), HF_HOME=tts_env["HF_HOME"], PYTHONUNBUFFERED="1")
 cfg.update({"ears_script": str(HERE / "ears_nbest.py"), "pylib": str(state), "port": port, "folder": str(state),

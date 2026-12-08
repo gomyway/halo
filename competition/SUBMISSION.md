@@ -171,3 +171,8 @@ competition/LICENSES.md lists every shipped component and data source (T8661 PHI
 - licenses: PHID-XACT-TASK-u4annxsbdbcebm6: # T8661 r17: LICENSES table (acceptance 12)
 - audit: PHID-XACT-TASK-jmrhbnecgzlcpnt: **Routine 46 — Halo competition audit (every 5 h, to the Dec 10 cutoff)** firing 2026-12-05 13:35 PST (`routine-46:2026-12-05T21:35Z`, owner leo):
 - handles: PHID-XACT-TASK-u4annxsbdbcebm6: public HF handles
+
+
+## Runtime change 2026-12-08: native layers instead of Hub kernels
+
+On 2026-12-08 `competition/runtime/serve.py` gained `USE_HUB_KERNELS="NO"` in both of its offline environment blocks (the TTS child and the stack server). Why: with `kernels` 0.19.1 installed, transformers 5.25.0 resolves the Hub kernel `kernels-community/rotary` (version 2) when the brain loads, and the runtime serves with `HF_HUB_OFFLINE=1`, so a first start from an empty Hugging Face cache stopped with "Version 2 of 'kernels-community/rotary' is not available in the local cache". What it changes: the kernel backend. RoPE and any other kernelized layer now run on transformers' native PyTorch implementation instead of a downloaded Hub kernel. Every model, adapter and data pin, the decoder settings and the one command are unchanged, and the stack needs no Hub kernel cache. This commit is the only child of `6fb8326f45a3e8c0668f0ceaa68d55193cdecae8`.
