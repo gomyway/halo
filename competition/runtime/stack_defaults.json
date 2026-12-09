@@ -1,0 +1,46 @@
+{
+ "from_run": "shepherd__shepherd-016eb011b6d8c4ed__cuda-run-r15-a__a1",
+ "assets": {
+  "base": "data/hf/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+  "brain_adapter": "hf-import/final/adapter",
+  "brain_tokenizer": "hf-import/final/weights",
+  "lm8_adapter": "runs/lm-sft/qwen3-8b-librispeech-v2-r7/checkpoint-250",
+  "sys_prompt": "hf-import/final/recipe/sys.txt",
+  "mos_model": "data/dnsmos/sig_bak_ovr.onnx"
+ },
+ "fixed": {
+  "base_dtype": "nf4",
+  "weights": {
+   "LM8": 0.75,
+   "kenlm": 0.2,
+   "word_count": 0.0
+  },
+  "enable_thinking": false,
+  "max_new": 160,
+  "nbest_cfg": {
+   "nbest": 128,
+   "beam_width": 200,
+   "distinct": true
+  },
+  "batch8": 16,
+  "timeouts": {
+   "ears": 30,
+   "rescore": 60,
+   "first_token": 30,
+   "first_clause": 30,
+   "tts_first": 30,
+   "tts_start": 300,
+   "tts_full": 120,
+   "rest": 90,
+   "mos": 120,
+   "drain": 120,
+   "lock": 900
+  }
+ },
+ "ears_files": [
+  "ext/leo_stt/audio_encoder.safetensors",
+  "ext/leo_stt/runs/swa_iter3way/best_model.pt",
+  "ext/leo_stt/lm/lm.arpa",
+  "ext/voiceedge_emotion"
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "name": "T8661 lane A shipped transcript rescorer (32B-250 + 8B-250 fusion)",
+ "status": "final; selected on dev only, measured once on held-out 2026-12-04 16:24Z",
+ "score": "score = ctc + a*LM32 + e*LM8 + c*kenlm + d*word_count; pick argmax over the distinct hypotheses",
+ "weights": {
+  "a_LM32": 0.5,
+  "e_LM8": 0.25,
+  "c_kenlm": 0.15,
+  "d_word_count": -0.2
+ },
+ "terms": {
+  "ctc": "per-hypothesis acoustic score from the frozen ears beam (field \"ctc\" in each nbest entry)",
+  "kenlm": "per-hypothesis KenLM 3-gram score from the same beam (field \"lm\" in each nbest entry); the beam uses ext/leo_stt/lm/lm.arpa",
+  "word_count": "len(text.split()) on the raw hypothesis text",
+  "LM32/LM8": "lm_sum = SUM of token log-probs of the hypothesis text scored on its own (BOS + text, no prompt, no chat template), right-padded and masked; empty text scored as \" \""
+ },
+ "models": {
+  "LM32": {
+   "base": "Qwen/Qwen3-32B",
+   "base_revision": "9216db5781bf21249d130ec9da846c4624c16137",
+   "adapter_repo": "gomyway/t8661-lane-b-qwen3-32b-250-domain-lm (private)",
+   "adapter_revision": "e96b9258649c67ab7dcb0fdc7cae9facc7d9c2ff",
+   "adapter_path": "adapters/32b-250/checkpoint-250",
+   "adapter_sha256": "fd0671e73d857e706f137c8c68a779c57147518210c384c7c5f7e593911f697b",
+   "adapter": "PEFT LoRA r16 alpha32, q/k/v/o/gate/up/down, 250 steps Halo SFT (whitehalo 1.3.0), lr 5e-5 cosine",
+   "precision": "bf16 (weights fitted on bf16 sums; ~65 GB, needs a 96 GB GPU). nf4 is NOT the fitted form: re-check on dev before shipping nf4/int8/MLX-quantized"
+  },
+  "LM8": {
+   "base": "Qwen/Qwen3-8B",
+   "base_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+   "adapter_path_sky": "/data/workstreams/T8661/work/runs/lm-sft/qwen3-8b-librispeech-v2-r7/checkpoint-250",
+   "adapter_copy": "gomyway/t8661-lane-a-heldout-lists (private dataset) @72f16de7cbd19735b70bd32339260d93bf83efde adapters/lm8/checkpoint-250",
+   "adapter_sha256": "99f92e47c47af46c9ba90724dee8321c9816646edb3755bf219db6ce51adac80",
+   "adapter": "PEFT LoRA r16 alpha32, 250 steps Halo SFT (whitehalo 1.3.0) on OpenSLR 11 librispeech-lm-norm (r7)",
+   "precision": "bf16 (~16.4 GB)"
+  }
+ },
+ "kenlm": {
+  "path": "/data/workstreams/T8661/work/ext/leo_stt/lm/lm.arpa",
+  "sha256": "05bec8f464d7f9e46eca4e97b34ac8a685ffcd3956ed1a452157df3f076b1f34",
+  "order": 3,
+  "beam_alpha": 0.1,
+  "beam_beta": 3.0
+ },
+ "lists": {
+  "recipe": "scripts/ears_nbest.py --manifest <set manifest> --out <set>.nbest128d.jsonl --nbest 128 --distinct --name <set> (beam_width 200)",
+  "decoder": "frozen VoiceEdge ears: MOSS encoder + STT head + pyctcdecode KenLM beam 200",
+  "frozen_sha256": {
+   "stt_ckpt": "b860e599967466d08adbbedd164dbd2eb1582967e8bab3943413cd9f0e3b3b7b",
+   "audio_encoder": "dfd28a4f8294b9fce68938d8c757aac68520fd222bb84b693ab23d6724b060df",
+   "mel_filters": "7450ae70723a5ef9d341e3cee628c7cb0177f36ce42c44b7ed2bf3325f0f6d4c",
+   "lm_arpa": "05bec8f464d7f9e46eca4e97b34ac8a685ffcd3956ed1a452157df3f076b1f34",
+   "bpe_tokenizer": "b0aac7d49191d58362042fe5efd9ce011f85e690d565cc0168c151bc8ec7826f"
+  },
+  "distinct": "keep the first beam of each distinct normalised text, up to 128; the rescorer de-duplicates again by normalised text in list order",
+  "empty_list": "scores as all reference words wrong"
+ },
+ "normalizer": "VoiceEdge matched normalizer: Whisper EnglishTextNormalizer (openai-whisper 20250625), as in VoiceEdge pipeline/40_eval/eval_whisper_normalizer.py, on refs and hypotheses",
+ "scorers": {
+  "LM32": "hf-lane-b14/stage/scripts/lm_rescore_14b.py --model Qwen/Qwen3-32B --revision 9216db57... --ckpt <adapter> --quant bf16 --batch 64 --dump",
+  "LM8": "scripts/lm_rescore_8b.py --ckpt <adapter> --dump (bf16, batch 16)",
+  "fusion": "runs/a-continuity/audit/fuse_once.py (reuses scripts/fuse_w128.py norm/edit/wer_of)"
+ },
+ "dev": {
+  "dev_clean": 0.024006470350354768,
+  "dev_other": 0.064889691450106,
+  "rule": "lowest dev-clean; dev-other better than r7 0.0666"
+ },
+ "held_out": {
+  "test_clean": {
+   "n": 2620,
+   "wer": 0.025677,
+   "ears_1best": 0.035453,
+   "ratio_to_1best": 0.7242
+  },
+  "test_other": {
+   "n": 2939,
+   "wer": 0.066656,
+   "ears_1best": 0.087614,
+   "ratio_to_1best": 0.7608
+  },
+  "realworld_clean": {
+   "n": 600,
+   "wer": 0.221742,
+   "ears_1best": 0.235807,
+   "ratio_to_1best": 0.9404
+  },
+  "realworld_aug": {
+   "n": 600,
+   "wer": 0.304355,
+   "ears_1best": 0.319183,
+   "ratio_to_1best": 0.9535
+  }
+ },
+ "bars": {
+  "test_clean_wer_max": 0.0254,
+  "realworld_ratio_max": 0.97,
+  "met": {
+   "test_clean": false,
+   "realworld_clean": true,
+   "realworld_aug": true
+  }
+ },
+ "receipts": {
+  "lock": "runs/a-continuity/SELECTION_LOCK.json",
+  "result": "runs/a-continuity/HELDOUT_RESULT.json",
+  "best": "BEST.json",
+  "lock_sha256": "78b6bad955e198cc10ab0c01ff19106e19a268d627b900447ff1caa7f5f3f1ca",
+  "lock_at": "2026-12-04T14:37:00+00:00"
+ },
+ "previous": "SCORER_CONFIG.json.r7 (8B alone, 128 lists, dev-only); SCORER_CONFIG_14B_FUSION.json (superseded 14B+8B dev selection)",
+ "finalist": "32b250+8b250",
+ "normalizer_package": {
+  "name": "openai-whisper",
+  "version": "20250625",
+  "class": "whisper.normalizers.EnglishTextNormalizer",
+  "english_py_sha256": "2898e4672aeefc9f44cb4de38c115cdf286f5b35ae321433467a7674ce8841d0"
+ },
+ "normalizer_secondary": "VoiceEdge basic normalize() (lower, [^a-z0-9\\s'] -> space, collapse spaces; stricter)",
+ "heldout_wer": {
+  "wording": "test-clean 0.0245 / test-other 0.0649 with VoiceEdge's matched normalizer (Whisper EnglishTextNormalizer), vs VoiceEdge's published 0.0254 / 0.0692; 0.0257 / 0.0667 with the stricter basic normalizer",
+  "script": "eval_matched_normalizer.py"
+ }
+}

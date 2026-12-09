@@ -1,0 +1,12 @@
+# frozen from /data/workstreams/T8661/work/.venv-mos (2026-12-05T07:57:11+00:00), the mos venv cuda-run-r15-a ran
+cffi==2.1.1
+flatbuffers==25.12.19
+numpy==2.5.5
+onnxruntime==1.32.0
+packaging==26.4
+pip==24.0
+protobuf==7.36.2
+pycparser==3.12
+scipy==1.18.1
+soundfile==0.14.0
+typing-extensions==4.16.0

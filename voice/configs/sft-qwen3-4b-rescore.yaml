@@ -1,0 +1,35 @@
+# T8661 sprint r7 a1 - Halo SFT of the Qwen3 rescorer. Paths are inside the Halo container (work/ mounted at /work).
+# Base: Qwen/Qwen3-4B, pinned revision 1cfa9a72... (offline snapshot in data/hf).
+# Train: data/sft/rescore/train_rescore_6639.jsonl (LibriSpeech train-clean-100 only: frozen ears n-best + emotion tag
+#   -> canonical transcript). No in-run test split: selection uses the frozen dev-clean / dev-other ears lists
+#   (runs/ears_nbest_distinct/dev_clean.nbest8d.jsonl, dev_other.nbest8d.jsonl), scored per checkpoint by
+#   scripts/rescore_eval.py. 6639 rows / (2 x 8) = 415 steps per epoch.
+model_name_or_path: Qwen/Qwen3-4B
+model_revision: 1cfa9a7208912126459214e8b04321603b3df60c
+dataset:
+- /work/data/sft/rescore/train_rescore_6639.jsonl
+conversation_field: messages
+assistant_message_template: "<|im_start|>assistant\n"
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 12
+num_train_epochs: 1
+max_length: 1024
+packing: false
+seed: 1234
+output_dir: /work/runs/rescorer-sft/qwen3-4b-lora16-r7
+save_strategy: steps
+save_steps: 83
+save_only_model: true
+logging_steps: 10
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 2

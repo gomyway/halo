@@ -1,0 +1,267 @@
+{
+ "at": "2026-12-04T14:37:00+00:00",
+ "rule": "lowest dev_clean on the 128-distinct dev lists (dev analogue of the target test-clean <= 0.0254), subject to dev_other better than r7 (0.0666); never test",
+ "why": "Leo's Halo audit (12-04) selected on DEV only, after lane B's 32B-250 dev grids landed: dev-clean is the dev analogue of the only held-out bar on clean speech (test-clean <= 0.0254); 32B-250+8B-250 has the lowest dev-clean of every candidate (0.024006 vs 0.024227 for the previous 14B+8B lock) with dev-other 0.06489 < r7 0.0666. The previous dev-mean lock is superseded BEFORE any held-out list was decoded or read.",
+ "dev_target": 0.0235,
+ "dev_target_met": false,
+ "finalist": {
+  "name": "32b250+8b250",
+  "weights": [
+   0.5,
+   0.25,
+   0.15,
+   -0.2
+  ],
+  "source": "hf-lane-b14/results/round2-32b250.json runs/32b250-250/with_8b/best_dev_clean",
+  "dev_clean": 0.024006470350354768,
+  "dev_other": 0.064889691450106,
+  "lms": [
+   "32b-250",
+   "8b-250"
+  ],
+  "selector": "best_dev_clean",
+  "weights_named": {
+   "LM32": 0.5,
+   "LM8": 0.25,
+   "kenlm": 0.15,
+   "word_count": -0.2
+  },
+  "weights_order": "[a LM32, e LM8, c kenlm, d word_count]",
+  "w_kenlm": 0.15,
+  "w_word": -0.2
+ },
+ "candidates": [
+  {
+   "name": "32b250+8b250",
+   "weights": [
+    0.5,
+    0.25,
+    0.15,
+    -0.2
+   ],
+   "source": "hf-lane-b14/results/round2-32b250.json runs/32b250-250/with_8b/best_dev_clean",
+   "dev_clean": 0.024006470350354768,
+   "dev_other": 0.064889691450106,
+   "lms": [
+    "32b-250",
+    "8b-250"
+   ],
+   "selector": "best_dev_clean"
+  },
+  {
+   "name": "32b250+8b250 (dev-mean weights)",
+   "weights": [
+    0.75,
+    0.25,
+    0.1,
+    0.0
+   ],
+   "source": "hf-lane-b14/results/round2-32b250.json runs/32b250-250/with_8b/best_dev_mean",
+   "dev_clean": 0.024355722216094996,
+   "dev_other": 0.06381015937818953,
+   "lms": [
+    "32b-250",
+    "8b-250"
+   ],
+   "selector": "best_dev_mean"
+  },
+  {
+   "name": "32b250+14b250+8b250 (3-way)",
+   "weights": [
+    0.5,
+    0,
+    0.25,
+    0.15,
+    -0.2
+   ],
+   "source": "hf-lane-b14/results/round2-3way.json grid/best_dev_clean (14B weight 0 = same as finalist)",
+   "dev_clean": 0.024006470350354768,
+   "dev_other": 0.064889691450106,
+   "lms": [
+    "32b-250",
+    "14b-250",
+    "8b-250"
+   ],
+   "selector": "best_dev_clean"
+  },
+  {
+   "name": "32b250+14b250 (3-way dev-mean)",
+   "weights": [
+    0.75,
+    0.25,
+    0,
+    0.1,
+    0.0
+   ],
+   "source": "hf-lane-b14/results/round2-3way.json grid/best_dev_mean",
+   "dev_clean": 0.024282195507518107,
+   "dev_other": 0.06345685797283505,
+   "lms": [
+    "32b-250",
+    "14b-250",
+    "8b-250"
+   ],
+   "selector": "best_dev_mean"
+  },
+  {
+   "name": "32b250+14b250",
+   "weights": [
+    0.5,
+    0.5,
+    0.3,
+    -0.3
+   ],
+   "source": "hf-lane-b14/results/round2-32b250.json runs/32b250-250+14b250/fused/best_dev_clean",
+   "dev_clean": 0.024043233704643212,
+   "dev_other": 0.0638690429457486,
+   "lms": [
+    "32b-250",
+    "14b-250"
+   ],
+   "selector": "best_dev_clean"
+  },
+  {
+   "name": "32b125+8b250",
+   "weights": [
+    0.25,
+    0.5,
+    0.1,
+    -0.1
+   ],
+   "source": "hf-lane-b14/results/round2-32b250.json runs/32b250-125/with_8b/best_dev_clean",
+   "dev_clean": 0.024079997058931657,
+   "dev_other": 0.06512522572034231,
+   "lms": [
+    "32b-125",
+    "8b-250"
+   ],
+   "selector": "best_dev_clean"
+  },
+  {
+   "name": "32b250-alone",
+   "weights": [
+    0.75,
+    0.15,
+    -0.3
+   ],
+   "source": "hf-lane-b14/results/round2-32b250.json runs/32b250-250/alone/best_dev_clean",
+   "dev_clean": 0.02409837873607588,
+   "dev_other": 0.06477192431498784,
+   "lms": [
+    "32b-250"
+   ],
+   "selector": "best_dev_clean"
+  },
+  {
+   "name": "14b250+8b250 (previous lock, dev-mean)",
+   "weights": [
+    0.875,
+    0.375,
+    0.25,
+    0.0
+   ],
+   "source": "runs/lm-sft/eval_v2/fine-14b-w128.json pairs/14b-250+8b-ckpt-250/best_dev_mean",
+   "dev_clean": 0.02422705047608544,
+   "dev_other": 0.06392792651330768,
+   "lms": [
+    "14b-250",
+    "8b-250"
+   ],
+   "selector": "best_dev_mean"
+  },
+  {
+   "name": "14b250+8b250 (dev-clean weights)",
+   "weights": [
+    0.75,
+    0.375,
+    0.3,
+    0.0
+   ],
+   "source": "runs/lm-sft/eval_v2/fine-14b-w128.json pairs/14b-250+8b-ckpt-250/best_dev_clean",
+   "dev_clean": 0.024135,
+   "dev_other": 0.064262,
+   "lms": [
+    "14b-250",
+    "8b-250"
+   ],
+   "selector": "best_dev_clean"
+  },
+  {
+   "name": "8b250-alone (r7 LM, 128 lists)",
+   "weights": [
+    0.75,
+    0.0
+   ],
+   "source": "runs/lm-sft/eval_v2/fuse-w128-wide128.json best_dev_clean",
+   "dev_clean": 0.024503,
+   "dev_other": 0.066264,
+   "lms": [
+    "8b-250"
+   ],
+   "selector": "best_dev_clean"
+  }
+ ],
+ "models": {
+  "name": "32b250+8b250",
+  "dev_clean": 0.024006470350354768,
+  "dev_other": 0.064889691450106,
+  "lm32_base": "Qwen/Qwen3-32B",
+  "lm32_base_rev": "9216db5781bf21249d130ec9da846c4624c16137",
+  "lm32_adapter_repo": "gomyway/t8661-lane-b-qwen3-32b-250-domain-lm",
+  "lm32_adapter_rev": "e96b9258649c67ab7dcb0fdc7cae9facc7d9c2ff",
+  "lm32_adapter": "adapters/32b-250/checkpoint-250",
+  "lm32_adapter_sha256": "fd0671e73d857e706f137c8c68a779c57147518210c384c7c5f7e593911f697b",
+  "lm32_dump": "hf-lane-b14/scores/t8661-lane-b-qwen3-32b-250-domain-lm/w128-250/score/w128-250/score-w128-250.json",
+  "lm32_dump_repo_path": "score/w128-250/score-w128-250.json",
+  "lm32_numeric_form": "bf16, HF Jobs rtx-pro-6000, hf-lane-b14/stage/scripts/lm_rescore_14b.py --quant bf16 --batch 64 (length-sorted batches), halo 1.3.0 image",
+  "lm8_base": "Qwen/Qwen3-8B",
+  "lm8_base_rev": "b968826d9c46dd6066d109eabc6255188de91218",
+  "lm8_adapter": "runs/lm-sft/qwen3-8b-librispeech-v2-r7/checkpoint-250",
+  "lm8_adapter_sha256": "99f92e47c47af46c9ba90724dee8321c9816646edb3755bf219db6ce51adac80",
+  "lm8_dump": "runs/lm-sft/eval_v2/lm2-8b-ckpt-250-wide128.json",
+  "lm8_numeric_form": "bf16, sky RTX 5090, scripts/lm_rescore_8b.py (batch 16, input order) in halo:blackwell-1.3.0 (scripts/run_w128_pass1.sh)"
+ },
+ "score": "ctc + a*LM32 + e*LM8 + c*kenlm + d*word_count",
+ "data": {
+  "dev_lists": "runs/ears_nbest_w128 (nbest128d, beam 200, frozen ears)",
+  "dev_manifest_sha256": {
+   "dev_clean": "7fea2791012ba6b6b157f34737280c9ff32b06a767b1cf6dbad0fde7139b796a",
+   "dev_other": "0cd0704bc0347848d6e9dcef62ae9bdd9024801801f663f6bb3fac9cb0ff9c40"
+  },
+  "dev_lists_sha256": "60f6f80d1aefc97b2b38ec850c7d2cbd1450d1f07a18f561986eacc9956dd631",
+  "dev_lists_sha256_note": "sha256 of runs/ears_nbest_w128/MANIFEST.sha256 before the held-out decode appended to it",
+  "dev_list_file_sha256": {
+   "dev_clean": "41a84750c37a7f1620e63b436d68ef289877542dd2f6ed1fb4dd5b92b1f0ce0d",
+   "dev_other": "d8170f92439b9c531d0175596d22515467ee6777ea2d62be2fc5f9be3b43802e"
+  },
+  "grid_sha256": {
+   "hf-lane-b14/results/round2-32b250.json": "dd5530da829644a83960e2baa7b560d19e6d315154f300151ddf29a66c4a5e65",
+   "hf-lane-b14/results/round2-3way.json": "3c0596efce01c57fcc903851d338bb6b653fa0c214d24f6427952b55b9a079ee"
+  },
+  "grid_code": "hf-lane-b14/fuse_lane_b.py (imports scripts/fuse_w128.py)"
+ },
+ "hashes": {
+  "lm32_dump.dev_clean": "8b03b6772032a4310b86e053ff05a2959f2f0d26f4f22c479fde70212cb11720",
+  "lm32_dump.dev_other": "01a8e9512a4553fa6847380c3dc0bdad1c05d771f58ecf4f26a093dd01f51366",
+  "lm8_dump.dev_clean": "c309a3a1b6e1130f38bcf5eaf7fea57eef77c044fa5ae63b0ffe48a55499a206",
+  "lm8_dump.dev_other": "9c9c2e3a874cfdfdaa30b8d2af642a8dc4fd15db58f2d3fa7b96961607c4f864"
+ },
+ "alignment": "every dev row has one lm_sum per distinct hypothesis (fuse_lane_b.lm_of asserts it before any grid)",
+ "supersedes": {
+  "path": "runs/a-continuity/SELECTION_LOCK.r9-14b8b.superseded.json",
+  "sha256": "447b03efd54f7b2c0be96e2d23db46e6292c09f7e2f19c6f7a5d47a91fc72462",
+  "name": "14b250+8b250",
+  "weights": [
+   0.875,
+   0.375,
+   0.25,
+   0.0
+  ],
+  "dev_clean": 0.02422705047608544,
+  "dev_other": 0.06392792651330768,
+  "rule": "dev mean of dev_clean and dev_other on the 128-distinct dev lists; never test",
+  "at": "2026-12-04T13:34:53+00:00",
+  "superseded_at": "2026-12-04T14:37:00+00:00",
+  "held_out_read_before_supersede": false
+ }
+}
